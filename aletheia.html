@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · ALETHEIA R05.1 — Bloch–TOF Physics & 3T Metrology</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { mountBlochTofLab } from "./js/labs.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">ALETHEIA R05.1 · 3-Method Verified Bloch–SPGR · GUM Metrology · Proposed 3T Pilot</div>
+          <h1 class="page-title">${es ? "ALETHEIA R05.1: Física Bloch–TOF 2D, Auditoría Abierta y Protocolo 3T" : "ALETHEIA R05.1: 2D Bloch–TOF Physics, Open Audit & Proposed 3T Pilot"}</h1>
+          <p class="section-lead">${es
+            ? "Reconciliado íntegramente con la Revisión R05.1: reconocimiento explícito de la física clásica de inflow (Gao 1988, Parker 1991, Blatter 1991, Bernstein 2004, Brown 2014), verificación en tres métodos (< 1.62×10⁻¹³), bibliografía corregida y delimitaciones estadísticas y cinemáticas estrictas."
+            : "Fully reconciled with Revision R05.1: explicit recognition of classical inflow physics (Gao 1988, Parker 1991, Blatter 1991, Bernstein 2004, Brown 2014), three-method verification (< 1.62×10⁻¹³), verified bibliography, and strict statistical and kinematic delimitations."}</p>
+        </div>
+
+        <div class="callout-info">
+          <strong>${es ? "Reconciliación ALETHEIA R05.1 verificada:" : "Verified ALETHEIA R05.1 Reconciliation:"}</strong>
+          ${es
+            ? "(1) DOI de <code>parker1991</code> corregido a <code>10.1002/mrm.1910170215</code> y lista oficial de 42 autores en <code>boudreau2024</code>; (2) valor exacto verificado <code>S₂D/M₀ = 0.153879</code> (Q=45 mL/min, FA=12°, z=17.5 mm); (3) duración de Nivel A unificada en <code>≈ 42 min</code> (contingencia ~25–30 min, n=1); (4) lenguaje sustituido por <em>predicciones congeladas antes de la adquisición</em> (sin prerregistro externo aún); (5) aproximación gaussiana en alta SNR (<code>SNR_est ≥ 15</code>) con covarianza completa GLS $\\Sigma_{\\mathrm{obs}} = \\Sigma_{\\mathrm{ruido}} + J_\\phi \\Sigma_\\phi J_\\phi^T$ y umbrales provisionales; (6) contraejemplo WSS 2× delimitado estrictamente al operador medio 3D-TOF idealizado y perfiles cinemáticos sin imponer Navier–Stokes."
+            : "(1) <code>parker1991</code> DOI corrected to <code>10.1002/mrm.1910170215</code> and official 42-author metadata restored for <code>boudreau2024</code>; (2) exact verified signal <code>S₂D/M₀ = 0.153879</code> (Q=45 mL/min, FA=12°, z=17.5 mm); (3) Level A pilot unified at <code>≈ 42 min</code> (contingency ~25–30 min, n=1); (4) wording aligned to <em>predictions frozen prior to acquisition</em> (no external registry yet); (5) high-SNR Gaussian GLS covariance $\\Sigma_{\\mathrm{obs}} = \\Sigma_{\\mathrm{noise}} + J_\\phi \\Sigma_\\phi J_\\phi^T$ (<code>SNR_est ≥ 15</code>) with provisional thresholds; (6) 2× WSS counterexample delimited to the idealized mean 3D-TOF operator on smooth kinematic profiles without imposing steady Navier–Stokes."}
+        </div>
+
+        <div id="bloch-lab-host"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>${es ? "Presupuesto Metrológico GUM (B₁⁺ domina 65.7%)" : "GUM Uncertainty Budget (Unmapped B₁⁺ = 65.7%)"}</h3>
+            <img src="./figures/fig_aletheia_05_gum_uncertainty_and_sensitivity.png" alt="ALETHEIA GUM budget" style="width:100%;border-radius:7px;" />
+            <p style="margin-top:0.6rem;font-size:0.84rem;">${es ? "A Q=15 mL/min sin mapeo directo de B₁⁺ (±8%), la incertidumbre expandida U₉₅ alcanza ±20.6%. Por ello, el mapeo independiente de T₁, B₁⁺ y T₂* más un tubo estático paralelo son requisitos obligatorios del piloto 3T." : "At Q=15 mL/min without B₁⁺ mapping (±8%), expanded uncertainty U₉₅ reaches ±20.6%. Independent T₁, B₁⁺, and T₂* mapping plus a parallel static reference tube are mandatory prerequisites of the proposed 3T pilot."}</p>
+          </div>
+          <div class="card">
+            <h3>${es ? "Contraejemplo Cinemático WSS (2×) y Ranking EIG/min" : "Kinematic 2× WSS Counterexample & EIG/min Ranking"}</h3>
+            <img src="./figures/fig_aletheia_06_identifiability_fim_and_wss_counterexample.png" alt="WSS non-uniqueness and EIG ranking" style="width:100%;border-radius:7px;" />
+            <p style="margin-top:0.6rem;font-size:0.84rem;">${es ? "En el análisis sintético FIM/EIG marginalizando (T₁, B₁⁺, ganancia), 2D-PC MRI lidera con <strong>2.28 bits/min</strong> frente a 3D-TOF (1.11), Dual-FA (0.59) y 4D-Flow (0.54). Cero adquisiciones físicas 3T realizadas aún (<code>validated_on_3t_scanner = false</code>)." : "Under synthetic FIM/EIG marginalizing (T₁, B₁⁺, gain), 2D-PC MRI leads at <strong>2.28 bits/min</strong> vs 3D-TOF (1.11), Dual-FA (0.59), and 4D-Flow (0.54). Zero physical 3T acquisitions completed yet (<code>validated_on_3t_scanner = false</code>)."}</p>
+          </div>
+        </div>
+      `;
+      mountBlochTofLab(document.getElementById("bloch-lab-host"));
+    }
+    initShell("aletheia", renderPage);
+  </script>
+</body>
+</html>

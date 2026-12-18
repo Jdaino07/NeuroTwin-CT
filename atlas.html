@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Scientific Atlas</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { PUBLIC_FIGURES } from "./js/content_data.js";
+    import { pick } from "./js/i18n.js";
+    let activeFilter = "all";
+    function renderPage(lang) {
+      const es = lang === "es";
+      const items = activeFilter === "all" ? PUBLIC_FIGURES : PUBLIC_FIGURES.filter((f) => f.cat === activeFilter);
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "18 Figuras Originales de Alta Resolución · Cero Capturas de PDF · Zero-PHI" : "18 Original High-Resolution Figures · Zero PDF Screenshots · Zero-PHI"}</div>
+          <h1 class="page-title">${es ? "Atlas Visual Computacional y de Física MRI" : "Scientific Atlas — Computational & MRI Physics Plates"}</h1>
+          <p class="section-lead">${es ? "Todas las láminas proceden directamente de los scripts reproducibles del proyecto sobre benchmarks públicos y modelos sintéticos. Haz clic en cualquier figura para ampliarla." : "Every plate is generated directly from reproducible project scripts on public benchmarks and synthetic models. Click any figure to inspect at full resolution."}</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter figures">
+          ${[
+            ["all", es ? `Todas (${PUBLIC_FIGURES.length})` : `All (${PUBLIC_FIGURES.length})`],
+            ["cfd", es ? "Hemodinámica HYDRA & FDA (6)" : "HYDRA & FDA Hemodynamics (6)"],
+            ["mri", es ? "Física MRI & ALETHEIA R05.1 (8)" : "MRI Physics & ALETHEIA R05.1 (8)"],
+            ["zoe", es ? "Inferencia ZOE & AEGIS (4)" : "ZOE & AEGIS Inference (4)"]
+          ].map(([k, lbl]) => `<button type="button" class="filter-btn ${activeFilter === k ? "active" : ""}" data-f="${k}">${lbl}</button>`).join("")}
+        </div>
+        <div class="grid-3">
+          ${items.map((f) => {
+            const cap = pick(f.caption, lang);
+            return `
+            <figure class="fig-card" style="margin:0;">
+              <img src="./${f.file}" alt="${cap.replace(/"/g, "&quot;")}" loading="lazy" data-src="./${f.file}" data-cap="${cap.replace(/"/g, "&quot;")}" data-ver="${f.version}" />
+              <figcaption class="fig-card-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.3rem;">
+                  <span class="badge badge-verified">${pick(f.badge, lang)}</span>
+                  <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);">${f.version}</span>
+                </div>
+                <div class="fig-card-title">${cap}</div>
+                <div class="fig-card-meta">Zero-PHI · ${es ? "clic para ampliar" : "click to enlarge"}</div>
+              </figcaption>
+            </figure>`;
+          }).join("")}
+        </div>
+        <div id="aurora-lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+          <div class="modal-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+              <div id="lightbox-cap" style="font-size:0.9rem;color:var(--navy);"></div>
+              <button id="lightbox-close" type="button" class="exp-btn" style="background:var(--navy);color:#fff;">${es ? "Cerrar ✕" : "Close ✕"}</button>
+            </div>
+            <img id="lightbox-img" src="" alt="Enlarged figure" />
+          </div>
+        </div>
+      `;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.addEventListener("click", () => { activeFilter = b.dataset.f; renderPage(lang); }));
+      const modal = document.getElementById("aurora-lightbox");
+      document.querySelectorAll(".fig-card img").forEach((img) => img.addEventListener("click", () => {
+        document.getElementById("lightbox-img").src = img.dataset.src;
+        document.getElementById("lightbox-cap").innerHTML = `<strong>${img.dataset.ver}</strong> — ${img.dataset.cap}`;
+        modal.classList.add("open");
+      }));
+      document.getElementById("lightbox-close").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    }
+    initShell("atlas", renderPage);
+  </script>
+</body>
+</html>

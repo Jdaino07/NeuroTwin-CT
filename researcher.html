@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Researcher Profile & Contact</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="profile-banner">
+          <div>
+            <div class="hero-eyebrow">${es ? "Perfil del Investigador · Identidad Científica Internacional" : "Researcher Profile · International Scientific Identity"}</div>
+            <h1 style="font-family:var(--font-serif);margin:0 0 0.35rem;font-size:2rem;">José Daniel Jiménez Castellanos</h1>
+            <p style="margin:0;color:#cbd5e1;font-size:0.98rem;">
+              ${es
+                ? "Estudiante de Ingeniería Biomédica · Desarrollador Independiente del Proyecto NeuroTwin-CT"
+                : "Undergraduate Biomedical Engineering Student · Independent Research Project Developer (NeuroTwin-CT)"}
+            </p>
+            <p style="margin:0.35rem 0 0;color:#94a3b8;font-size:0.84rem;">
+              ${es
+                ? "Universidad La Salle México — <em>únicamente afiliación educativa; proyecto independiente sin respaldo institucional</em>."
+                : "Universidad La Salle México — <em>educational affiliation only; independent research project with no institutional endorsement</em>."}
+            </p>
+          </div>
+          <div>
+            <a class="orcid-pill" href="https://orcid.org/0009-0005-2670-1977" target="_blank" rel="noopener">
+              iD &nbsp; ORCID: 0009-0005-2670-1977
+            </a>
+          </div>
+        </div>
+
+        <div class="callout-warn">
+          <strong>${es ? "Declaración de independencia institucional:" : "Statement of Institutional Independence:"}</strong>
+          ${es
+            ? "La mención de <strong>Universidad La Salle México</strong> corresponde exclusivamente a la afiliación educativa de licenciatura del autor. NeuroTwin-CT es desarrollado de forma independiente y <strong>no implica patrocinio, revisión oficial, validación clínica ni respaldo institucional</strong> de ninguna universidad, hospital o centro de investigación."
+            : "Mention of <strong>Universidad La Salle México</strong> states the author's undergraduate educational affiliation only. NeuroTwin-CT is developed independently and <strong>does not imply sponsorship, official review, clinical validation, or institutional endorsement</strong> by any university, hospital, or research facility."}
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>${es ? "Intereses de Investigación" : "Research Interests"}</h3>
+            <ul style="margin:0.3rem 0 0;padding-left:1.2rem;color:var(--slate);font-size:0.9rem;line-height:1.7;">
+              <li>${es ? "Elementos finitos mixtos conservativos (H(div)-HDG, MCS, mapeo contravariante de Piola) en hemodinámica cerebrovascular." : "Conservative mixed finite elements (H(div)-HDG, MCS, contravariant Piola mapping) for cerebrovascular hemodynamics."}</li>
+              <li>${es ? "Precondicionamiento de baja memoria (multigrid geométrico/polinomial, eliminación Robin–Woodbury matrix-free, precisión mixta fp64/fp32)." : "Low-memory numerical linear algebra (geometric/polynomial multigrid, matrix-free Robin–Woodbury elimination, mixed fp64/fp32 precision)."}</li>
+              <li>${es ? "Física cuantitativa de resonancia magnética vascular (operadores Bloch–TOF, metrología GUM, diseño experimental óptimo 2D-PC vs 3D-TOF)." : "Quantitative vascular MRI physics (Bloch–TOF forward operators, GUM uncertainty propagation, optimal experimental design 2D-PC vs 3D-TOF)."}</li>
+              <li>${es ? "Cuantificación de incertidumbre, predicción conformal, estimadores a posteriori orientados a metas (PU-DWR) y abstención epistemológica fail-closed." : "Uncertainty quantification, conformal calibration, goal-oriented a posteriori error estimation (PU-DWR), and fail-closed abstention."}</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>${es ? "Contacto Científico y Reproducibilidad" : "Scientific Contact & Reproducibility"}</h3>
+            <p>${es
+              ? "Para correspondencia académica, revisión por pares, auditoría de reproducibilidad o propuestas de colaboración experimental en fantoma 3T:"
+              : "For academic correspondence, peer review, reproducibility audits, or experimental 3T flow-phantom collaboration inquiries:"}</p>
+            <dl style="display:grid;grid-template-columns:auto 1fr;gap:0.45rem 0.9rem;font-size:0.86rem;margin:0.5rem 0;">
+              <dt style="font-weight:700;color:var(--navy);">ORCID:</dt>
+              <dd style="margin:0;"><a href="https://orcid.org/0009-0005-2670-1977" target="_blank" rel="noopener" style="color:var(--blue);font-family:var(--font-mono);">https://orcid.org/0009-0005-2670-1977</a></dd>
+              <dt style="font-weight:700;color:var(--navy);">${es ? "Ubicación:" : "Location:"}</dt>
+              <dd style="margin:0;">${es ? "Ciudad de México, México" : "Mexico City, Mexico"}</dd>
+              <dt style="font-weight:700;color:var(--navy);">${es ? "Canal académico:" : "Academic channel:"}</dt>
+              <dd style="margin:0;">${es ? "Registro público ORCID (0009-0005-2670-1977) para correspondencia científica verificable." : "Public ORCID record (0009-0005-2670-1977) for verifiable scientific correspondence."}</dd>
+              <dt style="font-weight:700;color:var(--navy);">${es ? "Estado del software:" : "Software status:"}</dt>
+              <dd style="margin:0;"><code>clinical_ready = false</code> · <code>validated_on_3t_scanner = false</code></dd>
+              <dt style="font-weight:700;color:var(--navy);">${es ? "Licencias de terceros:" : "Third-party licenses:"}</dt>
+              <dd style="margin:0;"><a href="THIRD_PARTY_LICENSES.txt" style="color:var(--blue);font-family:var(--font-mono);">THIRD_PARTY_LICENSES.txt</a></dd>
+            </dl>
+          </article>
+        </div>
+      `;
+    }
+    initShell("researcher", renderPage);
+  </script>
+</body>
+</html>

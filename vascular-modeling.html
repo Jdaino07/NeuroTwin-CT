@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Vascular Modeling & Data Governance</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { mountPoiseuilleLab } from "./js/labs.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Geometrías Sintéticas Verificadas · Escalamiento Hemodinámico · Política Zero-PHI" : "Verified Synthetic Geometries · Hemodynamic Scaling · Zero-PHI Policy"}</div>
+          <h1 class="page-title">${es ? "Modelado Vascular y Política de Privacidad de Datos" : "Vascular Modeling & Data Privacy Policy"}</h1>
+          <p class="section-lead">${es
+            ? "Un cambio moderado en el radio arterial transforma drásticamente la resistencia hidráulica ($R_{\\mathrm{hyd}} \\propto R^{-4}$) y el esfuerzo cortante parietal ($\\mathrm{WSS} \\propto R^{-3}$). Esta página combina el laboratorio interactivo de escalamiento hemodinámico con la política pública Zero-PHI aplicada a todos los modelos 3D del portal."
+            : "A modest change in arterial lumen radius dramatically amplifies hydraulic resistance ($R_{\\mathrm{hyd}} \\propto R^{-4}$) and wall shear stress ($\\mathrm{WSS} \\propto R^{-3}$). This page pairs the interactive hemodynamic scaling laboratory with the strict Zero-PHI data privacy policy applied to every 3D model on this portal."}</p>
+        </div>
+
+        <div id="poiseuille-lab-host"></div>
+
+        <h2 class="section-subtitle">${es ? "Política de Privacidad y Dominios Sintéticos Verificados (Zero-PHI)" : "Privacy Policy & Verified Synthetic Domains (Zero-PHI)"}</h2>
+        <div class="callout-gov">
+          <strong>${es ? "Cero archivos médicos crudos en el portal público:" : "Zero Raw Medical Files in the Public Bundle:"}</strong>
+          ${es
+            ? "Todos los modelos 3D interactivos y figuras descargables de este portal corresponden exclusivamente a geometrías analíticas sintéticas y benchmarks abiertos publicados (como la boquilla U.S. FDA Re=500). Ningún volumen médico crudo (<code>.nii.gz</code>, <code>.mgz</code>, <code>.dcm</code>) ni imagen humana con rasgos craneofaciales identificables forma parte del sitio web."
+            : "Every interactive 3D model and downloadable figure on this portal comes exclusively from analytical synthetic geometries and published open benchmarks (such as the U.S. FDA Re=500 nozzle). No raw medical imaging volumes (<code>.nii.gz</code>, <code>.mgz</code>, <code>.dcm</code>) or human images with identifiable craniofacial features are included in the public website."}
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="badge badge-verified" style="align-self:flex-start;margin-bottom:0.5rem;">${es ? "BENCHMARK SINTÉTICO PÚBLICO · ZERO-PHI" : "PUBLIC SYNTHETIC BENCHMARK · ZERO-PHI"}</span>
+            <h3>${es ? "Bifurcación Arterial Sintética 3D a Escala Cerebrovascular" : "3D Synthetic Cerebrovascular-Scale Arterial Bifurcation"}</h3>
+            <p>${es ? "Dominio paramétrico 100% sintético (tronco 3.2 mm → ramas asimétricas 2.2 / 1.9 mm) resuelto en CPU float64 con H(div)-HDG, sangre Carreau–Yasuda y salidas acopladas Robin–Woodbury matrix-free." : "100% synthetic parametric domain (3.2 mm trunk → asymmetric 2.2 / 1.9 mm daughter branches) solved on CPU float64 using H(div)-HDG, Carreau–Yasuda blood rheology, and matrix-free Robin–Woodbury distal outlets."}</p>
+            <a class="btn-primary" style="margin-top:auto;" href="explorer.html">${es ? "Inspeccionar Bifurcación en 3D →" : "Inspect Bifurcation in 3D →"}</a>
+          </article>
+          <article class="card">
+            <span class="badge badge-hypothesis" style="align-self:flex-start;margin-bottom:0.5rem;">${es ? "ALCANCE METODOLÓGICO · PRE-EXPERIMENTAL" : "METHODOLOGICAL SCOPE · PRE-EXPERIMENTAL"}</span>
+            <h3>${es ? "Del Modelo Sintético a la Validación Experimental 3T" : "From Synthetic Modeling to Staged 3T Phantom Validation"}</h3>
+            <p>${es ? "Antes de plantear cualquier estudio observacional en anatomía humana, NeuroTwin-CT exige validar el operador acoplado CFD–Bloch en fantomas de flujo sintéticos controlados (sujetos a revisión institucional de seguridad en RM) con metrología independiente de T₁, B₁⁺ y caudal." : "Before considering any human observational study, NeuroTwin-CT requires validating the coupled CFD–Bloch forward operator on controlled synthetic flow phantoms (subject to institutional MRI safety review) with independent T₁, B₁⁺, and flow-rate metrology."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="aletheia.html">${es ? "Ver Protocolo Propuesto 3T →" : "Explore Proposed 3T Protocol →"}</a>
+          </article>
+        </div>
+      `;
+      mountPoiseuilleLab(document.getElementById("poiseuille-lab-host"));
+    }
+    initShell("vascular", renderPage);
+  </script>
+</body>
+</html>

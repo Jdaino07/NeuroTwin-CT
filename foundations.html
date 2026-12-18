@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Mathematical Foundations</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { MATHEMATICAL_FOUNDATIONS_NODES, AUTHORIZED_DERIVATIONS, VERIFIED_REFERENCES } from "./js/content_data.js";
+    import { pick } from "./js/i18n.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Construcción desde Primeros Principios · Análisis, FEM, Física de Espines y Metrología" : "First-Principles Construction · Analysis, Mixed FEM, Spin Physics & Metrology"}</div>
+          <h1 class="page-title">Mathematical Foundations</h1>
+          <p class="section-lead">${es
+            ? "Filosofía de desarrollo desde primeros principios: ninguna simulación se acepta como caja negra sin trazabilidad hacia sus teoremas de análisis funcional, álgebra lineal numérica, mecánica de fluidos, física de espines y metrología. Esta página reúne el mapa conceptual de dependencias matemáticas, cuatro derivaciones fundamentales y la bibliografía primaria reconciliada con ALETHEIA R05.1."
+            : "First-principles research philosophy: no numerical result is accepted as a black box without traceability to functional analysis, numerical linear algebra, fluid mechanics, spin physics, and metrology. This page presents the conceptual dependency map, four core mathematical derivations, and the R05.1-reconciled primary reference list."}</p>
+        </div>
+
+        <div class="concept-flow">
+          ${MATHEMATICAL_FOUNDATIONS_NODES.map((n) => `<div class="concept-node ${n.tone}"><h4>${pick(n.step, lang)}</h4><p>${pick(n.desc, lang)}</p></div>`).join("")}
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Derivaciones Matemáticas Seleccionadas" : "Selected Mathematical Derivations"}</h2>
+        ${AUTHORIZED_DERIVATIONS.map((d) => `
+          <div class="math-box ${d.tier}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+              <h4>${pick(d.title, lang)}</h4>
+              <span class="badge badge-external">${pick(d.level, lang)}</span>
+            </div>
+            <p style="margin:0 0 0.6rem;font-size:0.89rem;color:var(--slate);">${pick(d.body, lang)}</p>
+            <div style="padding:0.4rem 0;text-align:center;">$$${d.latex}$$</div>
+            <p style="margin:0.45rem 0 0;font-size:0.83rem;color:var(--muted);">${pick(d.note, lang)}</p>
+          </div>
+        `).join("")}
+
+        <div class="card tier-research" style="margin-top:1.4rem;">
+          <h3>${es ? "Referencias Bibliográficas Verificadas (Reconciliadas con ALETHEIA R05.1)" : "Verified Primary References (Reconciled with ALETHEIA R05.1)"}</h3>
+          <ol style="padding-left:1.3rem;margin:0.5rem 0 0;">
+            ${VERIFIED_REFERENCES.map((r, i) => `<li style="margin-bottom:0.42rem;font-size:0.85rem;color:var(--slate);"><strong>[${i + 1}] ${r.cite}</strong>. ${r.title}${r.doi ? ` <a href="https://doi.org/${r.doi}" target="_blank" rel="noopener" style="color:var(--blue);font-family:var(--font-mono);font-size:0.78rem;">DOI: ${r.doi}</a>` : ""}</li>`).join("")}
+          </ol>
+        </div>
+      `;
+    }
+    initShell("foundations", renderPage);
+  </script>
+</body>
+</html>

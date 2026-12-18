@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Scientific Explorer 3D</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container wide">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { AuroraScientificExplorer } from "./js/explorer3d.js";
+    let explorerInst = null;
+    function renderPage(lang) {
+      const es = lang === "es";
+      if (!explorerInst) {
+        document.getElementById("page-root").innerHTML = `
+          <div class="page-header">
+            <div class="section-kicker" id="exp-kicker"></div>
+            <h1 class="page-title">Scientific Explorer 3D</h1>
+            <p class="section-lead" id="exp-lead"></p>
+          </div>
+          <div class="explorer-shell">
+            <aside class="exp-panel" aria-label="3D visualization controls">
+              <div id="exp-fail-closed-banner" class="fail-closed-alert" role="alert"></div>
+              <div class="exp-group">
+                <h4 id="lbl-g1"></h4>
+                <label class="exp-label" for="exp-case-select" id="lbl-case"></label>
+                <select id="exp-case-select" class="exp-select"></select>
+                <label class="exp-label" for="exp-field-select" id="lbl-field"></label>
+                <select id="exp-field-select" class="exp-select"></select>
+                <label class="exp-label" for="exp-cmap-select" id="lbl-cmap"></label>
+                <select id="exp-cmap-select" class="exp-select">
+                  <option value="inferno">Inferno (perceptual)</option>
+                  <option value="viridis">Viridis (perceptual)</option>
+                  <option value="plasma">Plasma (perceptual)</option>
+                  <option value="coolwarm">Coolwarm (diverging)</option>
+                </select>
+              </div>
+              <div class="exp-group">
+                <h4 id="lbl-g2"></h4>
+                <label class="exp-label" for="exp-opacity"><span id="lbl-op"></span>: <strong id="exp-opacity-val">76%</strong></label>
+                <input id="exp-opacity" class="exp-range" type="range" min="0.12" max="1.0" step="0.02" value="0.76" />
+                <label class="exp-check"><input id="exp-wireframe" type="checkbox" checked /> <span id="lbl-wire"></span></label>
+                <label class="exp-check"><input id="exp-streamlines" type="checkbox" checked /> <span id="lbl-sl"></span></label>
+                <label class="exp-check"><input id="exp-axes" type="checkbox" checked /> <span id="lbl-axes"></span></label>
+                <label class="exp-label" for="exp-sl-mode" id="lbl-slmode" style="margin-top:0.4rem;"></label>
+                <select id="exp-sl-mode" class="exp-select"></select>
+              </div>
+              <div class="exp-group">
+                <h4 id="lbl-g3"></h4>
+                <label class="exp-label" for="exp-clip"><span id="lbl-clip"></span>: <strong id="exp-clip-val">100%</strong></label>
+                <input id="exp-clip" class="exp-range" type="range" min="15" max="100" step="1" value="100" />
+                <div class="exp-btn-row" style="margin-bottom:0.55rem;">
+                  <button type="button" class="exp-btn exp-preset-btn" data-preset="iso">Iso</button>
+                  <button type="button" class="exp-btn exp-preset-btn" data-preset="front">XY</button>
+                  <button type="button" class="exp-btn exp-preset-btn" data-preset="side">XZ</button>
+                  <button type="button" class="exp-btn exp-preset-btn" data-preset="top">YZ</button>
+                </div>
+                <button id="exp-capture-btn" type="button" class="exp-btn accent" style="width:100%;"></button>
+              </div>
+            </aside>
+            <div class="exp-viewport-wrap">
+              <div id="aurora-3d-canvas-host"></div>
+              <div class="exp-hud-top">
+                <div class="exp-hud-card">
+                  <div id="exp-hud-title" class="exp-hud-title">Initializing 3D Explorer…</div>
+                  <div id="exp-hud-sub" class="exp-hud-sub"></div>
+                </div>
+                <div class="exp-hud-card" style="max-width:none;">
+                  <div style="font-size:0.7rem;font-family:var(--font-mono);color:#7dd3fc;">float64 FEM → WebGL float32</div>
+                </div>
+              </div>
+              <div class="exp-colorbar-box">
+                <div class="cb-head"><strong id="cb-title">Scalar field</strong><span id="cb-stats" style="font-family:var(--font-mono);color:#94a3b8;">—</span></div>
+                <div id="cb-bar" class="cb-bar"></div>
+                <div id="cb-ticks" class="cb-ticks"></div>
+              </div>
+            </div>
+            <aside class="exp-panel right" aria-label="Technical specification sheet">
+              <div class="exp-group">
+                <h4 id="lbl-spec"></h4>
+                <div id="spec-badge" style="margin-bottom:0.4rem;"></div>
+                <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:0.3rem;"><strong>Version:</strong> <span id="spec-version" style="color:#f8fafc;">—</span></div>
+                <div style="font-size:0.75rem;color:#94a3b8;"><strong>Evidence:</strong> <span id="spec-evidence" style="color:#e2e8f0;">—</span></div>
+              </div>
+              <div class="exp-group">
+                <h4 id="lbl-tel"></h4>
+                <dl id="spec-kv" class="spec-kv"></dl>
+              </div>
+              <div id="fda-audit-box" class="exp-group" style="display:none;"></div>
+              <div id="precision-box" class="exp-group"></div>
+              <div class="exp-group">
+                <h4 id="lbl-geom"></h4>
+                <p style="font-size:0.73rem;color:#cbd5e1;margin:0 0 0.4rem;"><strong id="lbl-g"></strong> <span id="spec-geom">—</span></p>
+                <p style="font-size:0.73rem;color:#cbd5e1;margin:0 0 0.4rem;"><strong id="lbl-b"></strong> <span id="spec-bc">—</span></p>
+                <p style="font-size:0.73rem;color:#cbd5e1;margin:0;"><strong id="lbl-s"></strong> <span id="spec-solver">—</span></p>
+              </div>
+            </aside>
+          </div>
+        `;
+        explorerInst = new AuroraScientificExplorer({
+          canvasHost: document.getElementById("aurora-3d-canvas-host"),
+          failClosedBanner: document.getElementById("exp-fail-closed-banner"),
+          caseSelect: document.getElementById("exp-case-select"),
+          fieldSelect: document.getElementById("exp-field-select"),
+          cmapSelect: document.getElementById("exp-cmap-select"),
+          opacityRange: document.getElementById("exp-opacity"),
+          opacityVal: document.getElementById("exp-opacity-val"),
+          wireCheck: document.getElementById("exp-wireframe"),
+          streamCheck: document.getElementById("exp-streamlines"),
+          axesCheck: document.getElementById("exp-axes"),
+          slModeSelect: document.getElementById("exp-sl-mode"),
+          clipRange: document.getElementById("exp-clip"),
+          clipVal: document.getElementById("exp-clip-val"),
+          captureBtn: document.getElementById("exp-capture-btn"),
+          presetBtns: Array.from(document.querySelectorAll(".exp-preset-btn")),
+          hudTitle: document.getElementById("exp-hud-title"),
+          hudSub: document.getElementById("exp-hud-sub"),
+          cbTitle: document.getElementById("cb-title"),
+          cbStats: document.getElementById("cb-stats"),
+          cbBar: document.getElementById("cb-bar"),
+          cbTicks: document.getElementById("cb-ticks"),
+          specBadge: document.getElementById("spec-badge"),
+          specVersion: document.getElementById("spec-version"),
+          specEvidence: document.getElementById("spec-evidence"),
+          specGeom: document.getElementById("spec-geom"),
+          specBc: document.getElementById("spec-bc"),
+          specSolver: document.getElementById("spec-solver"),
+          specKv: document.getElementById("spec-kv"),
+          fdaAuditBox: document.getElementById("fda-audit-box"),
+          precisionBox: document.getElementById("precision-box")
+        });
+        explorerInst.init();
+      }
+      // Update bilingual labels cleanly without destroying the live WebGL context!
+      document.getElementById("exp-kicker").textContent = es ? "Visor WebGL Interactivo · Three.js 0.168 Local · Auditoría P0 Completa" : "Interactive WebGL Viewer · Local Three.js 0.168 · Full P0 Scientific Audit";
+      document.getElementById("exp-lead").textContent = es
+        ? "Cinco simulaciones 3D reales resueltas en NGSolve float64 con validación fail-closed, presión referenciada a la media de salida (p − p̄_salida), WSS con máscara explícita de validez (cero imputación fallback_mean) y comparación PIV directa en la boquilla FDA."
+        : "Five real 3D NGSolve float64 simulations with fail-closed telemetry gates, outlet-referenced pressure (p − p̄_outlet), coverage-audited WSS (zero silent fallback_mean imputation), and direct 5-lab PIV comparison on the FDA nozzle.";
+      document.getElementById("lbl-g1").textContent = es ? "1. Caso y Campo Escalar" : "1. Case & Scalar Field";
+      document.getElementById("lbl-case").textContent = es ? "Simulación verificada (5 dominios)" : "Verified simulation (5 domains)";
+      document.getElementById("lbl-field").textContent = es ? "Campo escalar en pared" : "Surface scalar field";
+      document.getElementById("lbl-cmap").textContent = es ? "Mapa de color" : "Colormap";
+      document.getElementById("lbl-g2").textContent = es ? "2. Capas, Malla y Streamlines" : "2. Surface, Mesh & Streamlines";
+      document.getElementById("lbl-op").textContent = es ? "Opacidad superficie" : "Surface opacity";
+      document.getElementById("lbl-wire").textContent = es ? "Malla FEM real (aristas NGSolve)" : "Real FEM wireframe (NGSolve edges)";
+      document.getElementById("lbl-sl").textContent = es ? "Streamlines 3D reales (RK4)" : "Real 3D RK4 streamlines";
+      document.getElementById("lbl-axes").textContent = es ? "Ejes de referencia (mm)" : "Reference axes (mm)";
+      document.getElementById("lbl-slmode").textContent = es ? "Color de streamlines" : "Streamline coloring";
+      document.getElementById("lbl-g3").textContent = es ? "3. Plano de Corte y Cámara" : "3. Clipping Plane & Camera";
+      document.getElementById("lbl-clip").textContent = es ? "Corte axial" : "Axial clip";
+      document.getElementById("exp-capture-btn").textContent = es ? "Exportar Figura PNG con Escala" : "Export PNG Figure with Scale";
+      document.getElementById("lbl-spec").textContent = es ? "Ficha Técnica y Evidencia" : "Technical Sheet & Evidence";
+      document.getElementById("lbl-tel").textContent = es ? "Telemetría Fail-Closed (float64)" : "Fail-Closed Telemetry (float64)";
+      document.getElementById("lbl-geom").textContent = es ? "Geometría, Fronteras y Solver" : "Geometry, BCs & Solver";
+      document.getElementById("lbl-g").textContent = es ? "Geometría:" : "Geometry:";
+      document.getElementById("lbl-b").textContent = es ? "Fronteras:" : "Boundary Conditions:";
+      document.getElementById("lbl-s").textContent = es ? "Solver:" : "Solver:";
+    }
+    initShell("explorer", renderPage);
+  </script>
+</body>
+</html>

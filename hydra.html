@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · HYDRA — Conservative Mixed FEM Engine</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { mountHydraRefinementLab } from "./js/labs.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">HYDRA v4.0 – v5.2_MATH_CLOSED · NGSolve H(div)-HDG &amp; MCS</div>
+          <h1 class="page-title">${es ? "HYDRA: Hemodinámica Conservativa de Baja Memoria" : "HYDRA: Low-Memory Conservative Hemodynamics Engine"}</h1>
+          <p class="section-lead">${es
+            ? "Motor de elementos finitos mixtos en IEEE 754 float64 para Navier–Stokes incompresible no newtoniano (Carreau–Yasuda) con conservación discreta de masa en dominios curvos, acoplamiento 3D–0D matrix-free y presupuesto de estación de trabajo modesta (≤ 3.5 GiB)."
+            : "IEEE 754 float64 mixed finite-element solver for incompressible non-Newtonian (Carreau–Yasuda) Navier–Stokes with discrete mass conservation on curved domains, matrix-free 3D–0D outlet coupling, and a modest workstation memory ceiling (≤ 3.5 GiB)."}</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>${es ? "1. Mapeo Piola e Invariante p_geom ≤ p_u" : "1. Piola Mapping & p_geom ≤ p_u Guard"}</h3>
+            <p>${es ? "Espacios $H(\\mathrm{div})\\times \\widehat{V}_h \\times L^2$ con guardia isoparamétrica obligatoria que elimina saltos espurios de presión (+251.6 Pa en mallas superparamétricas) y mantiene $\\|\\nabla\\cdot u_h\\|_{L^2}/\\|\\nabla u_h\\|_{L^2} \\le 10^{-12}$." : "Hybrid $H(\\mathrm{div})\\times \\widehat{V}_h \\times L^2$ spaces with mandatory isoparametric guard eliminating spurious superparametric pressure jumps (+251.6 Pa) and achieving $\\|\\nabla\\cdot u_h\\|_{L^2}/\\|\\nabla u_h\\|_{L^2} \\le 10^{-12}$."}</p>
+          </div>
+          <div class="card">
+            <h3>${es ? "2. Robin–Woodbury Matrix-Free y fp32 Edge-Patch" : "2. Matrix-Free Robin–Woodbury & fp32 Edge-Patch"}</h3>
+            <p>${es ? "Eliminación exacta de salidas Windkessel sin rellenar CSR ($\\kappa \\in [2.70, 2.99]$ para $R \\in [10^7, 10^{10}]$) + suavizador de aristas en fp32 equilibrado (-50% RAM) dentro de FGMRES float64 (parches vertex-star prohibidos tras medir 6.11× RAM)." : "Exact Windkessel outlet elimination with zero CSR fill-in ($\\kappa \\in [2.70, 2.99]$ across $R \\in [10^7, 10^{10}]$) paired with Ruiz-equilibrated fp32 edge-patch smoothing (-50% RAM) inside float64 FGMRES (vertex-star patches retired at 6.11× RAM)."}</p>
+          </div>
+          <div class="card">
+            <h3>${es ? "3. Reflujo β = 1.0 y Límite Honesto en WSS" : "3. Backflow β = 1.0 & Honest WSS Limit"}</h3>
+            <p>${es ? "Estabilización direccional de reflujo verificada con disipación discreta no negativa cuando <code>backflow_area_pct ≥ 15%</code>. PU-DWR P₁ desbloquea ΔP (≤ 2.33%), mientras WSS en vasos curvos complejos permanece como <code>HONEST_LIMIT</code> (> 5% bajo ≤ 3.5 GiB)." : "Directional backflow stabilization verified with non-negative discrete dissipation under real reversal (<code>backflow_area_pct ≥ 15%</code>). P₁ PU-DWR clears ΔP (≤ 2.33%), while spatial WSS on complex curved vessels remains an open <code>HONEST_LIMIT</code> (> 5% under ≤ 3.5 GiB)."}</p>
+          </div>
+        </div>
+
+        <div id="hydra-lab-host"></div>
+
+        <h2 class="section-subtitle">${es ? "Benchmarks Públicos: FDA PIV (Re=500) y Womersley 3D" : "Public Benchmarks: FDA PIV (Re=500) & 3D Womersley"}</h2>
+        <div class="card">
+          <img src="./figures/fig_hydra_fda_womersley_benchmarks.png" alt="FDA Re=500 PIV and Womersley 3D validation" style="width:100%;height:auto;border-radius:8px;" />
+          <p style="margin-top:0.75rem;font-size:0.84rem;">${es
+            ? "Nota de trazabilidad experimental FDA: La figura superior corresponde a la corrida histórica de referencia en malla fina (<code>ne=5,636</code>, NRMSE axial 3.93%, ΔP 309.8 Pa). En el <a href='explorer.html'>Scientific Explorer 3D</a>, la malla interactiva gruesa (<code>ne=1,734</code>) reporta separadamente su contraste directo contra los 5 laboratorios PIV: NRMSE axial <strong>12.059%</strong> (<code>4/13</code> estaciones dentro de 2σ), discrepancia muestreada entre planos de simetría de <strong>1.192509</strong> (sin afirmar axisimetría demostrada) y ΔP CFD muestreada cerca del eje (<code>314.23 Pa</code>) diferenciada explícitamente de las tomas experimentales de presión en pared (<code>348.91 ± 72.24 Pa</code>)."
+            : "FDA experimental traceability note: The figure above corresponds to the separate historical fine-mesh benchmark (<code>ne=5,636</code>, centerline NRMSE 3.93%, ΔP 309.8 Pa). Inside the <a href='explorer.html'>3D Scientific Explorer</a>, the coarser interactive mesh (<code>ne=1,734</code>) separately reports its direct 5-lab PIV comparison: centerline NRMSE <strong>12.059%</strong> (<code>4/13</code> stations within 2σ), sampled symmetry-plane axial-velocity discrepancy of <strong>1.192509</strong> (axisymmetry is not claimed as demonstrated), and near-axis CFD ΔP (<code>314.23 Pa</code>) explicitly distinguished from experimental wall-pressure tap measurements (<code>348.91 ± 72.24 Pa</code>)."}</p>
+        </div>
+      `;
+      mountHydraRefinementLab(document.getElementById("hydra-lab-host"));
+    }
+    initShell("hydra", renderPage);
+  </script>
+</body>
+</html>

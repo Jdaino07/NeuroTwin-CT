@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Research Overview & Scientific Contributions</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { SCIENTIFIC_CONTRIBUTIONS } from "./js/content_data.js";
+    import { pick } from "./js/i18n.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      const bcls = { verified: "badge-verified", adaptation: "badge-adaptation", hypothesis: "badge-hypothesis" };
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Arquitectura Científica y Evaluación Epistémica" : "Scientific Architecture & Epistemic Classification"}</div>
+          <h1 class="page-title">${es ? "Panorama de Investigación y Contribuciones Científicas" : "Research Overview & Scientific Contributions"}</h1>
+          <p class="section-lead">${es
+            ? "NeuroTwin-CT aborda la ambigüedad entre estenosis vascular anatómica y saturación hemodinámica en angiografía por resonancia magnética bajo una restricción estricta de reproducibilidad en estaciones de trabajo modestas (≤ 3.5 GiB RAM). Cada contribución distingue explícitamente entre implementación de métodos conocidos, adaptación original, resultado computacional e hipótesis experimental."
+            : "NeuroTwin-CT addresses the inverse ambiguity between anatomical arterial narrowing and slow-flow RF saturation in MR angiography under a modest workstation budget (≤ 3.5 GiB peak RAM). Each contribution explicitly distinguishes implementation of known methods, original adaptation, computational evidence, and pending experimental hypotheses."}</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-val">≤ 6.23×10⁻¹³</div><div class="kpi-lbl">${es ? "Norma L² relativa de divergencia (FDA fina histórica)" : "Relative L² divergence norm (historical fine FDA)"}</div></div>
+          <div class="kpi-card teal"><div class="kpi-val">0.458% L²</div><div class="kpi-lbl">${es ? "Error velocidad pulsátil 3D vs Womersley (1955)" : "3D pulsatile velocity error vs Womersley (1955)"}</div></div>
+          <div class="kpi-card"><div class="kpi-val">≤ 1.62×10⁻¹³</div><div class="kpi-lbl">${es ? "Discrepancia máxima Bloch–TOF en 3 métodos (R05.1)" : "Max Bloch–TOF cross-method error (R05.1)"}</div></div>
+          <div class="kpi-card amber"><div class="kpi-val">123 + 10</div><div class="kpi-lbl">${es ? "Suites separadas en verde: 123 pruebas HYDRA/ZOE y 10 pruebas ALETHEIA R05.1" : "Separate passing suites: 123 HYDRA/ZOE tests and 10 ALETHEIA R05.1 tests"}</div></div>
+        </div>
+        <h2 class="section-subtitle">${es ? "Cinco Contribuciones Documentadas (7 Criterios Obligatorios)" : "Five Documented Contributions (7 Mandatory Criteria)"}</h2>
+        ${SCIENTIFIC_CONTRIBUTIONS.map((c) => `
+          <article class="contrib-card">
+            <div class="contrib-head">
+              <div><span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted);margin-right:0.5rem;">${c.id}</span><strong style="font-size:1.05rem;">${pick(c.title, lang)}</strong></div>
+              <span class="badge ${bcls[c.badge_type] || "badge-external"}">${pick(c.epistemic_class, lang)}</span>
+            </div>
+            <div class="contrib-grid">
+              <div class="contrib-field"><strong>${es ? "1. Problema investigado" : "1. Problem Investigated"}</strong>${pick(c.problem, lang)}</div>
+              <div class="contrib-field tier-engineer"><strong>${es ? "2. Métodos previos relevantes" : "2. Relevant Prior Methods"}</strong>${pick(c.prior_methods, lang)}</div>
+              <div class="contrib-field"><strong>${es ? "3. Enfoque implementado" : "3. Implemented Approach"}</strong>${pick(c.approach, lang)}</div>
+              <div class="contrib-field"><strong>${es ? "4. Evidencia obtenida" : "4. Evidence Obtained"}</strong>${pick(c.evidence, lang)}</div>
+              <div class="contrib-field"><strong>${es ? "5. Limitaciones explícitas" : "5. Explicit Limitations"}</strong>${pick(c.limitations, lang)}</div>
+              <div class="contrib-field tier-engineer"><strong>${es ? "6. Estado de reproducibilidad" : "6. Reproducibility Status"}</strong>${pick(c.reproducibility, lang)}</div>
+              <div class="contrib-field"><strong>${es ? "7. Próximo experimento" : "7. Next Experiment"}</strong>${pick(c.next_experiment, lang)}</div>
+            </div>
+          </article>
+        `).join("")}
+      `;
+    }
+    initShell("overview", renderPage);
+  </script>
+</body>
+</html>

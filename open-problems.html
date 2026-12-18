@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Open Research Problems</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { OPEN_RESEARCH_PROBLEMS } from "./js/content_data.js";
+    import { pick } from "./js/i18n.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Agenda Científica Abierta · Hemodinámica Computacional, RM Cuantitativa e Incertidumbre" : "Open Research Agenda · Computational Hemodynamics, Quantitative MRI & UQ"}</div>
+          <h1 class="page-title">${es ? "Problemas Abiertos de Investigación" : "Open Research Problems"}</h1>
+          <p class="section-lead">${es
+            ? "Cuatro preguntas matemáticas y computacionales abiertas que orientan la siguiente etapa de investigación de NeuroTwin-CT, formuladas de manera reproducible y falsable."
+            : "Four open mathematical and computational research questions guiding the next stage of NeuroTwin-CT, formulated in a reproducible and falsifiable manner."}</p>
+        </div>
+        <div class="grid-2">
+          ${OPEN_RESEARCH_PROBLEMS.map((l) => `
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+                <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--purple);font-weight:700;">${l.code}</span>
+                <span class="badge badge-hypothesis">${es ? "Pregunta abierta" : "Open question"}</span>
+              </div>
+              <h3>${pick(l.title, lang)}</h3>
+              <p>${pick(l.question, lang)}</p>
+              <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0;">${pick(l.status, lang)}</p>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+    initShell("open", renderPage);
+  </script>
+</body>
+</html>

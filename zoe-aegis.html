@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · ZOE & AEGIS — Uncertainty & Fail-Closed Control</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">AION-01 / AION-02 (v5.1) · ZOE-EVOLVE (v5.3) · Pure CPU (NumPy/SciPy)</div>
+          <h1 class="page-title">${es ? "ZOE y AEGIS: Inferencia Multifidelidad y Abstención Fail-Closed" : "ZOE & AEGIS: Multifidelity Inference & Fail-Closed Control"}</h1>
+          <p class="section-lead">${es
+            ? "Un gemelo digital responsable no solo predice: cuantifica incertidumbre bajo supuestos explícitos, escala fidelidad física sin doble conteo de datos y se abstiene de decidir cuando las entradas son inválidas o las hipótesis son indistinguibles."
+            : "A responsible computational twin does not merely output point estimates: it quantifies uncertainty under stated assumptions, escalates physical fidelity without double-counting observations, and abstains via fail-closed rules when inputs are corrupted or competing hypotheses overlap."}</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>${es ? "Reponderación Multifidelidad sin Doble Conteo (AION-02)" : "Double-Count-Free Multifidelity Reweighting (AION-02)"}</h3>
+            <p>${es ? "Cuando el ciclo cerrado promueve fidelidad $\\mathcal{F}_\\ell \\to \\mathcal{F}_{\\ell+1}$, se re-ejecuta el modelo físico y se actualizan los pesos bayesianos mediante importancia exacta con seguimiento de ESS:" : "When the closed loop escalates fidelity $\\mathcal{F}_\\ell \\to \\mathcal{F}_{\\ell+1}$, the physical forward model is re-executed and posterior particle weights are corrected via importance ratios with explicit ESS monitoring:"}</p>
+            <div style="text-align:center;padding:0.4rem 0;">$$w_i^{\\ell+1} \\propto w_i^\\ell \\frac{p\\big(y \\mid \\mathcal{F}_{\\ell+1}(\\theta_i)\\big)}{p\\big(y \\mid \\mathcal{F}_\\ell(\\theta_i)\\big)}, \\qquad \\mathrm{ESS} = \\frac{1}{\\sum_i (w_i^{\\ell+1})^2}.$$</div>
+            <img src="./figures/fig_aion02_closed_loop_aegis.png" alt="AION-02 closed loop on 3D CFD" style="width:100%;border-radius:7px;margin-top:0.5rem;" />
+          </article>
+          <article class="card">
+            <h3>${es ? "Control Fail-Closed AEGIS y Surrogate CPU (v5.3)" : "Fail-Closed AEGIS Rules & Pure-CPU Surrogate (v5.3)"}</h3>
+            <p>${es ? "<strong>AEGIS</strong> bloquea decisiones ante <code>8/8</code> mutaciones Red-Team (probabilidades con NaN o suma ≠ 1, covarianza no SPD verificada por Cholesky, $\\chi^2 < 0$, una sola hipótesis o discrepancia acción Bayes vs MAP) y evalúa cuantiles inferiores de separabilidad entre pares posteriores." : "<strong>AEGIS</strong> blocks decisions across <code>8/8</code> Red-Team corruption mutations (NaN/unnormalized probabilities, non-SPD covariance via Cholesky, $\\chi^2 < 0$, single-hypothesis input, or Bayes-action vs MAP mismatch) and evaluates lower-quantile posterior pair separability."}</p>
+            <p>${es ? "En cohorte sintética congelada ($N_{\\mathrm{test}}=300$), el surrogate CPU puro (1.28 ms, 142.9 MiB) obtiene cobertura Split Conformal marginal de <strong>88.3%–90.7%</strong> (objetivo 90%) y el filtro EnKF longitudinal reduce el MAE futuro sintético en <strong>−63.6%</strong>." : "On a frozen synthetic cohort ($N_{\\mathrm{test}}=300$), the pure-CPU surrogate (1.28 ms, 142.9 MiB) attains <strong>88.3%–90.7%</strong> marginal Split Conformal coverage (90% target), and synthetic longitudinal EnKF reduces forecast MAE by <strong>−63.6%</strong>."}</p>
+            <img src="./figures/fig_zoe_evolve_surrogate_conformal_ood.png" alt="ZOE-EVOLVE surrogate and conformal coverage" style="width:100%;border-radius:7px;margin-top:0.5rem;" />
+          </article>
+        </div>
+
+        <div class="callout-warn">
+          <strong>${es ? "Delimitación epistémica explícita (P0.10):" : "Explicit Epistemic Scope (P0.10):"}</strong>
+          ${es
+            ? "La abstención de AEGIS es un mecanismo <em>fail-closed basado en reglas condicionado a los supuestos del modelo</em> — no una garantía matemática incondicional frente a desviaciones instrumentales no modeladas. La cobertura Split Conformal es estrictamente marginal sobre la distribución sintética generadora, y la validación clínica longitudinal permanece en <code>false</code>."
+            : "AEGIS abstention is a <em>rule-based fail-closed mechanism conditioned on stated model assumptions</em> — not an unconditional guarantee under unmodeled scanner drift. Split Conformal coverage is strictly marginal under synthetic exchangeability, and clinical longitudinal validation remains <code>false</code>."}
+        </div>
+      `;
+    }
+    initShell("zoe", renderPage);
+  </script>
+</body>
+</html>

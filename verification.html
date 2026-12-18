@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Verification, Audit Ledger & Atlas of Failures</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    import { P0_AUDIT_RESOLUTIONS, FAILURES_AND_LIMITS } from "./js/content_data.js";
+    import { pick } from "./js/i18n.js";
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Verificación y Validación (V&V) · Auditoría Científica Independiente · Transparencia" : "Verification & Validation (V&V) · Independent Scientific Audit · Transparency"}</div>
+          <h1 class="page-title">${es ? "Verificación, Registro de Auditoría y Atlas de Fallos y Límites Honestos" : "Verification, Audit Ledger & Atlas of Failures"}</h1>
+          <p class="section-lead">${es
+            ? "Registro auditable de las 10 correcciones científicas verificadas antes del lanzamiento público (incluyendo interpretación experimental FDA, seguridad RM y guardia NaN en WSS), junto con el Atlas de Fallos, Hipótesis Refutadas y Límites Abiertos (FAIL-01 a FAIL-10). Las pruebas automatizadas se reportan por separado: <strong>123 pruebas HYDRA/ZOE</strong> y <strong>10 pruebas ALETHEIA R05.1</strong>."
+            : "Auditable ledger of all 10 scientific audit corrections verified prior to public release (including FDA experimental interpretation, MRI safety wording, and NaN-safe WSS accumulation), together with the Atlas of Failures, Refuted Hypotheses, and Open Honest Limits (FAIL-01 through FAIL-10). Automated test suites are reported separately: <strong>123 HYDRA/ZOE tests</strong> and <strong>10 ALETHEIA R05.1 tests</strong>."}</p>
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Registro de Correcciones Científicas Verificadas (A-01 – A-10)" : "Verified Scientific Audit Resolution Ledger (A-01 – A-10)"}</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>${es ? "Hallazgo Auditado" : "Audited Issue"}</th><th>${es ? "Resolución Verificada (Versión 1.0)" : "Verified Resolution (Release 1.0)"}</th></tr></thead>
+            <tbody>
+              ${P0_AUDIT_RESOLUTIONS.map((r) => `<tr><td style="font-family:var(--font-mono);font-weight:700;color:var(--navy);">${r.id}</td><td><strong>${pick(r.topic, lang)}</strong></td><td>${pick(r.fix, lang)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Atlas de Fallos, Hipótesis Refutadas y Límites Honestos (FAIL-01 – FAIL-10)" : "Atlas of Failures, Refuted Hypotheses & Honest Limits (FAIL-01 – FAIL-10)"}</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>${es ? "Estado" : "Status"}</th><th>${es ? "Afirmación o diseño auditado" : "Audited claim or design"}</th><th>${es ? "Evidencia forense / cuantitativa" : "Quantitative / forensic evidence"}</th><th>${es ? "Corrección o bloqueo vigente" : "Fix or active block"}</th></tr></thead>
+            <tbody>
+              ${FAILURES_AND_LIMITS.map((f) => `<tr><td style="font-family:var(--font-mono);font-weight:700;">${f.id}</td><td><span class="badge ${f.badge}">${pick(f.status, lang)}</span></td><td><strong>${pick(f.claim, lang)}</strong></td><td>${pick(f.evidence, lang)}</td><td>${pick(f.action, lang)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    initShell("verification", renderPage);
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Scientific Library</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    async function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <div class="page-header">
+          <div class="section-kicker">${es ? "Monografía Técnica Completa + Seis Documentos Introductorios · LaTeX · Zero-PHI" : "Full Technical Monograph + Six Introductory Documents · LaTeX · Zero-PHI"}</div>
+          <h1 class="page-title">${es ? "Biblioteca Científica Pública" : "Scientific Library"}</h1>
+          <p class="section-lead">${es
+            ? "Colección pública compilada en LaTeX con verificación bibliográfica ALETHEIA R05.1, cero archivos médicos humanos y telemetría reproducible: incluye la <strong>Monografía Técnica Completa ALETHEIA R05.1</strong> (derivaciones matemáticas, pruebas analíticas, protocolo 3T propuesto sujeto a revisión de seguridad y suplemento de reproducibilidad) junto con los <strong>seis documentos públicos introductorios</strong>."
+            : "Public LaTeX-compiled library with verified ALETHEIA R05.1 references, Zero-PHI compliance, and reproducible telemetry: features the <strong>Full Public ALETHEIA R05.1 Technical Monograph</strong> (complete mathematical derivations, analytical proofs, proposed 3T phantom protocol subject to institutional MRI safety review, and reproducibility supplement) alongside the <strong>six public introductory documents</strong>."}</p>
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Monografía Técnica Completa (Edición Pública)" : "Full Technical Monograph (Public Edition)"}</h2>
+        <div id="monograph-host" style="margin-bottom:1.6rem;"><div class="card"><p>${es ? "Cargando manifiesto…" : "Loading manifest…"}</p></div></div>
+
+        <h2 class="section-subtitle">${es ? "Seis Documentos Públicos Introductorios" : "Six Public Introductory Technical Documents"}</h2>
+        <div id="library-grid" class="grid-3"><div class="card"><p>${es ? "Cargando manifiesto…" : "Loading manifest…"}</p></div></div>
+      `;
+      try {
+        const resp = await fetch("./library/library_manifest.json");
+        const data = await resp.json();
+        const docs = data.documents || [];
+        const mono = docs.filter((d) => d.tier === "monograph");
+        const intros = docs.filter((d) => d.tier !== "monograph");
+
+        const renderCard = (doc, featured = false) => {
+          const kb = Math.round((doc.size_bytes || 0) / 1024);
+          return `
+            <article class="card" ${featured ? 'style="border-left:4px solid var(--teal);"' : ""}>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+                <span class="badge ${featured ? "badge-verified" : "badge-external"}">${doc.category}</span>
+                <span style="font-family:var(--font-mono);font-size:0.73rem;color:var(--muted);">${doc.pages}p · ${kb.toLocaleString()} KB</span>
+              </div>
+              <h3>${doc.title}</h3>
+              ${doc.summary ? `<p style="font-size:0.86rem;margin-bottom:0.55rem;">${doc.summary}</p>` : ""}
+              <p style="font-size:0.82rem;margin-bottom:0.4rem;"><strong>${es ? "Versión:" : "Version:"}</strong> ${doc.version}</p>
+              <p class="tier-research" style="font-family:var(--font-mono);font-size:0.71rem;color:var(--muted);margin-bottom:0.75rem;">SHA-256: ${(doc.sha256 || "").slice(0, 16)}… · overflows: ${doc.overflows}</p>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:auto;">
+                <a class="btn-primary" style="padding:0.44rem 0.88rem;font-size:0.8rem;" href="./${doc.file}" target="_blank" rel="noopener">${es ? "Abrir PDF" : "Open PDF"}</a>
+                <a class="btn-outline" style="padding:0.44rem 0.88rem;font-size:0.8rem;" href="./${doc.file}" download>${es ? "Descargar" : "Download"}</a>
+              </div>
+            </article>`;
+        };
+
+        document.getElementById("monograph-host").innerHTML = mono.length
+          ? mono.map((d) => renderCard(d, true)).join("")
+          : `<div class="callout-info">${es ? "Monografía técnica en preparación." : "Full technical monograph loading."}</div>`;
+        document.getElementById("library-grid").innerHTML = intros.map((d) => renderCard(d, false)).join("");
+      } catch (err) {
+        document.getElementById("library-grid").innerHTML = `<div class="callout-warn">${String(err)}</div>`;
+      }
+    }
+    initShell("library", renderPage);
+  </script>
+</body>
+</html>

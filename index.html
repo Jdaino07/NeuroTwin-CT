@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTwin-CT · Open Scientific Research Portal</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="./css/aurora.css" />
+</head>
+<body data-tier="research">
+  <div id="aurora-header-host"></div>
+  <main id="main-content" class="container">
+    <div id="page-root"></div>
+    <div id="aurora-crosslinks-host"></div>
+  </main>
+  <div id="aurora-footer-host"></div>
+
+  <script type="module">
+    import { initShell } from "./js/shell.js";
+
+    function renderPage(lang) {
+      const es = lang === "es";
+      document.getElementById("page-root").innerHTML = `
+        <section class="editorial-hero">
+          <div class="editorial-hero-body">
+            <div class="hero-eyebrow">${es ? "Plataforma de Investigación en Física Computacional Vascular · Hardware Local (≤ 3.5 GiB RAM)" : "Open Computational Vascular Physics Platform · Modest Workstation Budget (≤ 3.5 GiB RAM)"}</div>
+            <h1>${es ? "NeuroTwin-CT: Cuando la Hemodinámica Conservativa y la Física de RM Aprenden a Cuantificar lo que No Saben" : "NeuroTwin-CT: Coupling Conservative Hemodynamics, Quantitative MRI Physics, and Fail-Closed Uncertainty"}</h1>
+            <p class="hero-desc">
+              ${es
+                ? "¿Por qué una arteria puede parecer estrecha en una angiografía 3D-TOF cuando en realidad sufre saturación de espines por flujo lento? NeuroTwin-CT investiga este problema inverso acoplando elementos finitos mixtos <em>H</em>(div)-HDG conservativos (<strong>HYDRA</strong>), un operador Bloch–TOF verificado en tres métodos independientes (<strong>ALETHEIA R05.1</strong>) e inferencia bayesiana con abstención <em>fail-closed</em> (<strong>ZOE &amp; AEGIS</strong>), documentando abiertamente tanto los avances verificados como las hipótesis refutadas y los límites pendientes."
+                : "Why can a cerebral artery appear narrowed on 3D-TOF angiography simply because slow-flowing spins saturate under RF excitation? NeuroTwin-CT investigates this inverse ambiguity by coupling conservative <em>H</em>(div)-HDG mixed finite elements (<strong>HYDRA</strong>), a 3-method verified 2D Bloch–TOF forward operator (<strong>ALETHEIA R05.1</strong>), and rule-based fail-closed Bayesian inference (<strong>ZOE &amp; AEGIS</strong>) — documenting verified results, refuted hypotheses, and open limits with equal rigor."}
+            </p>
+            <div class="hero-actions">
+              <a href="explorer.html" class="btn-primary">${es ? "Abrir Scientific Explorer 3D" : "Launch 3D Scientific Explorer"}</a>
+              <a href="research-overview.html" class="btn-secondary">${es ? "Leer Panorama de Investigación" : "Read Research Overview"}</a>
+              <a href="aletheia.html" class="btn-secondary">${es ? "Laboratorios Interactivos (P3)" : "Interactive Scientific Labs"}</a>
+              <a href="library.html" class="btn-secondary">${es ? "Biblioteca Científica" : "Scientific Library"}</a>
+            </div>
+          </div>
+          <div class="hero-render-frame">
+            <img src="./figures/hero_aurora_vascular_render.png" alt="${es ? "Render científico 3D real de bifurcación arterial sintética y estenosis focal 45% resueltas en NGSolve" : "Authentic 3D NGSolve render of synthetic arterial bifurcation and 45% focal stenosis with WSS and RK4 streamlines"}" />
+          </div>
+        </section>
+
+        <div class="callout-gov">
+          <strong>${es ? "Alcance científico y gobernanza:" : "Scientific Scope & Governance:"}</strong>
+          ${es
+            ? "NeuroTwin-CT es un proyecto independiente de investigación computacional (<code>clinical_ready = false</code>; <code>validated_on_3t_scanner = false</code>; <code>HYPOTHESIS_FOR_SPECIALIST_REVIEW_NOT_DIAGNOSIS</code>). Ninguna adquisición física en escáner 3T ni validación clínica se ha realizado aún. Este portal público contiene <strong>100% benchmarks públicos y geometrías sintéticas (Zero-PHI)</strong>; ningún volumen ni archivo médico humano crudo forma parte del sitio."
+            : "NeuroTwin-CT is an independent computational research project (<code>clinical_ready = false</code>; <code>validated_on_3t_scanner = false</code>; <code>HYPOTHESIS_FOR_SPECIALIST_REVIEW_NOT_DIAGNOSIS</code>). No physical 3T scanner acquisition or clinical validation has been conducted yet. This public portal contains <strong>100% public benchmarks and synthetic geometries (Zero-PHI)</strong>; no raw human medical imaging files are distributed."}
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Tres Pilares Científicos Integrados" : "Three Integrated Scientific Pillars"}</h2>
+        <div class="grid-3">
+          <article class="card">
+            <span class="badge badge-adaptation" style="align-self:flex-start;margin-bottom:0.5rem;">HYDRA · v5.2_MATH_CLOSED</span>
+            <h3>${es ? "Hemodinámica Conservativa H(div)" : "Conservative H(div) Hemodynamics"}</h3>
+            <p>${es ? "Discretización H(div)-HDG y MCS con mapeo contravariante de Piola, reología Carreau–Yasuda, salidas Windkessel Robin–Woodbury matrix-free y motor Zero-PARDISO en estaciones de trabajo modestas (≤ 3.5 GiB)." : "H(div)-HDG & MCS discretization with contravariant Piola mapping, Carreau–Yasuda blood rheology, matrix-free Robin–Woodbury Windkessel outlets, and Zero-PARDISO workstation solvers (≤ 3.5 GiB)."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="hydra.html">${es ? "Explorar HYDRA y Lab 3 →" : "Explore HYDRA & Lab 3 →"}</a>
+          </article>
+          <article class="card">
+            <span class="badge badge-verified" style="align-self:flex-start;margin-bottom:0.5rem;">ALETHEIA · R05.1</span>
+            <h3>${es ? "Física Directa Bloch–TOF y Metrología 3T" : "Bloch–TOF Forward Physics & 3T Metrology"}</h3>
+            <p>${es ? "Verificación en tres métodos independientes (< 1.62×10⁻¹³), separación de 5 normalizaciones, no monotonía en α, presupuesto GUM (B₁⁺ domina 65.7%) y marco experimental escalonado en fantoma 3T." : "Three-method independent verification (< 1.62×10⁻¹³), 5 non-interchangeable normalizations, flip-angle non-monotonicity, GUM budget (unmapped B₁⁺ drives 65.7%), and staged 3T phantom protocol."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="aletheia.html">${es ? "Explorar ALETHEIA y Lab 2 →" : "Explore ALETHEIA & Lab 2 →"}</a>
+          </article>
+          <article class="card">
+            <span class="badge badge-hypothesis" style="align-self:flex-start;margin-bottom:0.5rem;">ZOE &amp; AEGIS · v5.1 / v5.3</span>
+            <h3>${es ? "Incertidumbre Multifidelidad y Abstención Fail-Closed" : "Multifidelity UQ & Fail-Closed Abstention"}</h3>
+            <p>${es ? "Reponderación bayesiana sin doble conteo, adjunto discriminativo LLR, Split Conformal en CPU puro (1.28 ms), seguimiento sintético EnKF y compuertas fail-closed ante entradas corruptas (8/8 Red-Team)." : "Double-count-free Bayesian importance reweighting, discriminative LLR adjoint, pure-CPU Split Conformal (1.28 ms), synthetic longitudinal EnKF, and rule-based fail-closed checks (8/8 Red-Team)."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="zoe-aegis.html">${es ? "Explorar ZOE & AEGIS →" : "Explore ZOE & AEGIS →"}</a>
+          </article>
+        </div>
+
+        <h2 class="section-subtitle">${es ? "Herramientas Interactivas y Evidencia Verificable" : "Interactive Tools & Verifiable Evidence"}</h2>
+        <div class="grid-4">
+          <article class="card">
+            <h3>Scientific Explorer 3D</h3>
+            <p>${es ? "5 simulaciones 3D reales en NGSolve float64 con WSS auditado, streamlines RK4 y plano de corte." : "5 real NGSolve float64 3D simulations with coverage-audited WSS, RK4 streamlines, and clipping."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="explorer.html">${es ? "Abrir Visor →" : "Open Viewer →"}</a>
+          </article>
+          <article class="card">
+            <h3>${es ? "Laboratorios Interactivos" : "Interactive Labs"}</h3>
+            <p>${es ? "Escalamiento de Poiseuille (Lab 1), Simulador Bloch–TOF R05.1 (Lab 2) y Convergencia real HYDRA (Lab 3)." : "Poiseuille Scaling (Lab 1), Bloch–TOF R05.1 Simulator (Lab 2), and Real HYDRA Convergence (Lab 3)."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="vascular-modeling.html">${es ? "Ir a Lab 1 →" : "Open Lab 1 →"}</a>
+          </article>
+          <article class="card">
+            <h3>${es ? "Verificación y Auditoría" : "Verification & Audit"}</h3>
+            <p>${es ? "Registro de auditoría científica, Matriz Afirmación–Evidencia, Atlas de Fallos y pruebas separadas (123 HYDRA/ZOE + 10 ALETHEIA)." : "Scientific audit ledger, Claim–Evidence Matrix, Atlas of Failures, and separate test suites (123 HYDRA/ZOE + 10 ALETHEIA)."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="verification.html">${es ? "Auditar Evidencia →" : "Inspect V&V →"}</a>
+          </article>
+          <article class="card">
+            <h3>${es ? "Perfil del Investigador" : "Researcher Profile"}</h3>
+            <p>${es ? "José Daniel Jiménez Castellanos · ORCID 0009-0005-2670-1977 · Intereses y contacto autorizado." : "José Daniel Jiménez Castellanos · ORCID 0009-0005-2670-1977 · Research interests & contact."}</p>
+            <a class="btn-outline" style="margin-top:auto;" href="researcher.html">${es ? "Ver Perfil →" : "View Profile →"}</a>
+          </article>
+        </div>
+      `;
+    }
+    initShell("home", renderPage);
+  </script>
+</body>
+</html>
